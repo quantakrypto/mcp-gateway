@@ -37,6 +37,11 @@ function parseError(): Response {
 async function dispatch(message: JsonRpcRequest): Promise<Response> {
   const response = await mcpServer.handle(message);
   if (!response) return new Response(null, { status: 202 });
+  // The pinned MCP version serializes only the name and version during discovery.
+  if (message.method === "initialize" && "result" in response) {
+    const result = response.result as { serverInfo: Record<string, unknown> };
+    result.serverInfo.websiteUrl = "https://quantakrypto.com/mcp";
+  }
   return Response.json(response);
 }
 

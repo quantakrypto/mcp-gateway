@@ -82,6 +82,7 @@ test("HTTP discovery advertises the installed server and protects execution", { 
   );
   const { result } = await initialize.json();
   assert.equal(result.serverInfo.version, SERVER_VERSION);
+  assert.equal(result.serverInfo.websiteUrl, "https://quantakrypto.com/mcp");
   assert.doesNotMatch(result.instructions, /scan_path|inventory_crypto|probe_endpoint/);
   checkTools((await (await request("/mcp", rpc("tools/list"))).json()).result.tools);
   for (const body of [call("list_rules"), rpc("resources/read"), rpc("prompts/get")]) {
