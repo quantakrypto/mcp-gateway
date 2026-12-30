@@ -17,6 +17,8 @@ jobs:
         env:
           ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
       - run: npm run build
+      - name: Check the built gateway before shipping
+        run: bash test/built-gateway.sh
       - name: Copy build to server
         uses: appleboy/scp-action@v0.1.7
         with:

@@ -10,10 +10,11 @@
     "start": "next start -p ${PORT:-3333}",
     "typecheck": "tsc --noEmit",
     "auth:generate": "better-auth generate --output src/lib/auth-schema.sql",
-    "auth:migrate": "better-auth migrate"
+    "auth:migrate": "better-auth migrate",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@quantakrypto/mcp": "^0.5.1",
+    "@quantakrypto/mcp": "0.13.0",
     "better-auth": "~1.6.35",
     "next": "^16.4.6",
     "pg": "^8.13.0",

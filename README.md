@@ -22,13 +22,19 @@ On first use the client reads `/.well-known/oauth-protected-resource`, discovers
 
 ## What tools you get (and what you don't)
 
-The gateway is multi-tenant and has **no user repo to scan and no business reading server paths or probing arbitrary hosts**, so it exposes only the **HTTP-safe** subset of the MCP tools — the advisory/knowledge tools and the **content-based** analysis tools that take submitted content rather than a filesystem path:
+Clients can list the tools before sign-in. Every invocation requires an OAuth access token. The hosted server analyzes only the input you submit and its bundled reference data. Omit private keys, access tokens and other secrets from snippets and reports.
 
-| Available over HTTP | Withheld over HTTP |
+| Task | Hosted tools |
 |---|---|
-| `verify_fix`, `check_dependency`, `triage_findings`, `remediate_findings`, plus the advisory/knowledge tools | `scan_path`, `inventory_crypto`, `generate_cbom`, `plan_migration`, `probe_endpoint` |
+| Understand a finding | `list_rules`, `explain_finding`, `check_dependency` |
+| Plan a migration | `suggest_hybrid`, `get_fix_examples`, `remediate_findings` |
+| Review a proposed change | `verify_fix`, `apply_verified_patch` |
+| Compare results | `compare_scans`, `score_delta` |
+| Prioritize findings | `triage_findings`, `apply_triage` |
 
-The withheld tools read the local filesystem or reach out over the network — for those, run the MCP **locally** instead (`npx @quantakrypto/mcp`), where it can see your repo. This is the same posture the `@quantakrypto/mcp` package enforces for its own HTTP transport (see [`THREAT-MODEL.md` §4.3](https://github.com/quantakrypto/pqc-tools/blob/main/docs/THREAT-MODEL.md)); the denylist lives in [`src/lib/mcp-server.ts`](src/lib/mcp-server.ts).
+All twelve tools are read-only. For example, `apply_verified_patch` evaluates an edit in memory and returns a decision. The caller reviews and applies any changes. The server withholds `scan_path`, `inventory_crypto`, `generate_cbom`, `plan_migration` and `probe_endpoint`.
+
+The withheld tools read the local filesystem or reach out over the network — for those, run the MCP **locally** instead (`npx @quantakrypto/mcp`), where it can see your repo. This is the same posture the `@quantakrypto/mcp` package enforces for its own HTTP transport (see [`THREAT-MODEL.md` §4.3](https://github.com/quantakrypto/pqc-tools/blob/main/docs/THREAT-MODEL.md)); the hosted allowlist lives in [`src/lib/mcp-server.ts`](src/lib/mcp-server.ts).
 
 Transport is **Streamable HTTP, JSON request/response** — each request body is one JSON-RPC 2.0 message; notifications (no `id`) return `202`. The tools are synchronous, so the SSE streaming half isn't needed yet.
 
@@ -48,7 +54,7 @@ Accounts, OAuth clients, and tokens live in **your own Postgres** — Better Aut
 Quick version (full detail — TLS, OAuth app setup, the security checklist — is in [**RUNBOOK.md**](RUNBOOK.md)):
 
 ```bash
-npm install                     # pulls @quantakrypto/mcp (^0.5.0, published with provenance)
+npm ci                          # pulls @quantakrypto/mcp (0.13.0, published with provenance)
 docker compose up -d postgres   # or point DATABASE_URL at your own instance
 cp .env.example .env            # fill in BETTER_AUTH_URL/SECRET, DATABASE_URL, OAuth creds, Resend
 npx @better-auth/cli migrate    # create the Better Auth tables
@@ -89,7 +95,7 @@ RUNBOOK.md                     full setup, deploy, and security operations
 ## Security posture
 
 - **HTTPS-only**, Bearer tokens, tokens stored as hashes (not in the clear).
-- **No filesystem or arbitrary-network tools** exposed to untrusted callers (the denylist above).
+- **No filesystem or arbitrary-network tools** exposed to untrusted callers (the allowlist above).
 - Small attack surface; accounts/tokens in your own Postgres, not internet-exposed.
 - Verify it yourself — that's the point of shipping it open source. See [RUNBOOK.md → Security checklist](RUNBOOK.md) and the [pqc-tools threat model](https://github.com/quantakrypto/pqc-tools/blob/main/docs/THREAT-MODEL.md).
 
