@@ -80,7 +80,9 @@ export default async function Home() {
         )}
 
         <p className="mt-10 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-faint">
-          Open source · github.com/quantakrypto/mcp-gateway
+          <a className="underline" href="https://github.com/quantakrypto/mcp-gateway">Open source</a>
+          {" · "}
+          <a className="underline" href="https://quantakrypto.com/privacy">Privacy policy</a>
         </p>
       </div>
     </main>
