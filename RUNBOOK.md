@@ -27,9 +27,9 @@ in the same process, so no separate resource server is needed.
 
 1. **Install**
    ```bash
-   npm install
+   npm ci
    ```
-   Pulls `@quantakrypto/mcp` (^0.5.0, published to npm with provenance) and its
+   Pulls `@quantakrypto/mcp` (0.13.0, published to npm with provenance) and its
    `core`/`qprobe` deps.
 
 2. **Postgres** — either `docker compose up -d postgres`, or point
@@ -91,5 +91,11 @@ URL; they run the same flow.
 - **Streamable-HTTP SSE half** if/when tools stream progress (current tools are
   synchronous request/response, so JSON is sufficient).
 - **Brand the `/sign-in` page** to match quantakrypto.com.
-- Replace the local HTTP-safe tool denylist in `src/lib/mcp-server.ts` with the
-  package's `gateHttpTools` export once published.
+
+## Verify a gateway release
+
+Run `npm run build` and then `bash test/built-gateway.sh` with Node 24. The check starts the production build on loopback and exercises tool discovery, the OAuth challenge, discovery documents, PKCE and HSTS. After deployment, repeat with `MCP_TEST_ORIGIN=https://mcp.quantakrypto.com npm test` from the same revision. No bearer token is needed. A 401 on an anonymous invocation is expected.
+
+The gateway permits only reviewed content tools. When updating the pinned package, compare the advertised schemas and hints with each handler. Keep the allowlist even after the package supports native annotations. Remove the fallback titles, descriptions and schema helpers once the new version supplies them.
+
+If the running service returns the wrong version, exposes additional tools, or allows anonymous execution, revert the gateway change and redeploy the previous revision. Check sign-in and repeat the checks appropriate to that version. The one-year HSTS policy is scoped to the gateway host. Keep HTTPS available on rollback.
